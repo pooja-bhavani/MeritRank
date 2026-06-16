@@ -42,7 +42,37 @@ machine. This is a working application, not a UI mock.
 python3 scripts/run_demo.py
 ```
 
-This prints a shortlist and writes `artifacts/ranked_candidates.csv`.
+This prints a shortlist and writes `artifacts/ranked_candidates.csv` from the
+bundled synthetic payload.
+
+## Rank the official dataset (submission)
+
+`scripts/run_demo.py` only ranks the bundled synthetic payload. For the official
+challenge submission, rank a real candidate file against a real job description
+from the command line with `scripts/rank_dataset.py`:
+
+```bash
+python3 scripts/rank_dataset.py \
+  --job data/official_job.example.json \
+  --candidates data/candidate_import_template.csv \
+  --out artifacts/ranked_candidates.csv \
+  --labels data/evaluation_labels_template.csv
+```
+
+- `--job` is a job-description JSON file. Start from
+  [`data/official_job.example.json`](data/official_job.example.json) and paste
+  the official JD. Leave `required_skills`, `preferred_skills`, and experience
+  fields blank to infer them from the description.
+- `--candidates` is a CSV in the schema of
+  [`data/candidate_import_template.csv`](data/candidate_import_template.csv).
+  Map the official dataset columns onto these column names.
+- `--out` is the ranked CSV to submit (rank, candidate_id, display_name, score,
+  matched_required, missing_required).
+- `--labels` is optional. When the organizer provides relevance labels, supply
+  them to print NDCG@10, precision@10, recall@10, and MRR.
+
+The exported scores are produced by the same engine as the dashboard and demo,
+so the CLI output is identical to ranking the same data in the browser app.
 
 ## Run the recruiter app
 
